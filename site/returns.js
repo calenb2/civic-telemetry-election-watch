@@ -58,7 +58,7 @@
         <p class="rt-foot">SOS ${n(c.official.total_votes)} votes from ${n(cr.reported)} of ${n(cr.total)} counties · aggregator ${n(agg.total_votes)} votes, ${pct(agg.percent_reporting)} reporting${v && v.aggregator && v.aggregator.fetched_at ? ' (fetched ' + central(v.aggregator.fetched_at) + ')' : ''}${(c.flags || []).length ? ' · <b>flagged: ' + esc((c.flags || []).join(', ')) + '</b>' : ''}</p></div>`;
     }).join('');
     return `<h4>Official Secretary of State feed — partial</h4><div class="callout rt-crosscheck"><strong>Read the SOS numbers as a partial.</strong> ${n(cr.reported)} of ${n(cr.total)} counties have uploaded results to the Secretary of State's platform.${missing.length ? ' Not yet in the SOS feed: <b>' + esc(missing.join(', ')) + '</b>.' : ''} Large counties publish to their own sites and to wire services before they reach SOS, so the SOS statewide share can differ sharply from what outlets show. The verification stream compares the SOS partial with the county-direct aggregator below; a gap over 0.5 points is flagged, not hidden.</div>
-      ${rows ? (window.CT_CANVASSED ? '<h4>SOS canvassed vs aggregator (statewide)</h4><div class="rt-grid">' : (window.CT_CANVASSED ? '<h4>SOS canvassed vs aggregator (statewide)</h4><div class="rt-grid">' : '<h4>SOS partial vs aggregator (statewide)</h4><div class="rt-grid">')) + rows + '</div>' : ''}`;
+      ${rows ? (window.CT_CANVASSED ? '<h4>SOS canvassed vs aggregator (statewide)</h4><div class="rt-grid">' : '<h4>SOS partial vs aggregator (statewide)</h4><div class="rt-grid">') + rows + '</div>' : ''}`;
   }
 
   function countyTable(d) {
@@ -142,20 +142,18 @@
     // Flips to certified only when the Secretary of State feed itself publishes the official canvass report.
     const certified = !!(d.certification && d.certification.status === 'certified');
     window.CT_CANVASSED = certified;
-    window.CT_CANVASSED = certified;
     const sosDate = (() => { const m = /^([A-Za-z]{3}) (\d{1,2}), (\d{4}) (\d{1,2}):(\d{2}):(\d{2})$/.exec(String(d.sos_last_updated || '').trim()); if (!m) return null; const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]); return mo < 0 ? null : Date.UTC(+m[3], mo, +m[2], +m[4], +m[5], +m[6]); })();
     const quiet = sosDate && Date.parse(d.fetched_at) - sosDate > 864e5;
     const turnoutCounties = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.counties)) ? DATA.counties.length : null;
     const bar = (x, label) => { const a = x && x.reported, b = x && x.total; const w = (a && b) ? Math.round(100 * a / b) : 0; return `<div class="rt-bar"><span>${label}</span><div><i style="width:${w}%"></i></div><b>${n(a)} / ${n(b)}</b></div>`; };
     mount.innerHTML = `<div class="rt-lede"><div class="eyebrow">01 / ${certified ? 'CERTIFIED RESULTS' : 'UNOFFICIAL ELECTION RESULTS'}${electionDayLabel(d.source && d.source.election_date)}</div><h2>${n(rep.counties && rep.counties.reported)} of ${n(rep.counties && rep.counties.total)} counties have uploaded results to the Secretary of State.</h2><p>${certified ? 'Certified in the state canvass, as published by the Secretary of State.' : 'Preliminary and unofficial until the state canvass. Counts may be revised in the canvass.'} Civic Telemetry reports what each source said and when; it does not call races.${turnoutCounties ? ' This county count is counties uploading returns; the early voting turnout detail further down covers ' + turnoutCounties + ' counties. The two figures measure different things.' : ''}</p></div><div class="rt-head"><h3>${certified ? 'Texas returns — canvassed' : 'Unofficial election results'}</h3><span class="badge">${certified ? 'certified' : 'unofficial'} · SOS data v${esc(d.source.data_version)}</span></div>
       ${certified ? finalBlock() : ''}
-      ${certified ? finalBlock() : ''}
       <p class="rt-foot">${esc(d.election && d.election.name)} · State source last updated ${sosTime(d.sos_last_updated)} · Retrieved by Civic Telemetry ${central(d.fetched_at)}${quiet ? ' · The state feed has not changed since its last update; the retrieval time is our latest check, not newer data.' : ''}${d.carried && !certified ? ' · <b>last-known</b> — SOS platform did not answer at ' + central(d.last_checked_at) + (d.source_error && d.source_error.detail && d.source_error.detail.status ? ' (HTTP ' + esc(d.source_error.detail.status) + ')' : '') + '; figures are the last successful fetch' : ''}</p>
       ${bar(rep.counties, 'Counties uploaded to SOS')}${(rep.precincts && rep.precincts.total >= 1000) ? bar(rep.precincts, 'Precincts reporting') : ''}${(rep.polling_locations && rep.polling_locations.total) ? bar(rep.polling_locations, 'Polling locations reporting') : ''}
       ${aggregatorTables(v)}
       ${crossCheck(d, v)}
       <div class="rt-grid">${d.key_races.map(raceTable).join('')}</div>
-      ${compactRaces(d, r => r.category === 'federal' && /^U\. S\. REPRESENTATIVE/.test(r.office), (certified ? 'U.S. House — all Texas districts (canvassed; civicAPI call column)' : (certified ? 'U.S. House — all Texas districts (canvassed; civicAPI call column)' : 'U.S. House — all Texas districts (SOS partial; civicAPI call column)')), 'District', aggregatorCalls(nat))}
+      ${compactRaces(d, r => r.category === 'federal' && /^U\. S\. REPRESENTATIVE/.test(r.office), (certified ? 'U.S. House — all Texas districts (canvassed; civicAPI call column)' : 'U.S. House — all Texas districts (SOS partial; civicAPI call column)'), 'District', aggregatorCalls(nat))}
       ${compactRaces(d, r => r.category === 'statewide' && !d.key_races.some(k => k.race_id === r.race_id), 'Other statewide races', 'Office')}
       <h4>Monitored counties</h4>${countyTable(d)}
       ${aggregatorCallsHTML(aggregatorCalls(nat))}
