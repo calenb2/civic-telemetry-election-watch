@@ -82,7 +82,7 @@
     const carriedKeys = Object.keys(ch).filter(k => ch[k] && ch[k].carried);
     const downKeys = Object.keys(ch).filter(k => ch[k] && ch[k].status !== 'active');
     mount.innerHTML = `<div class="rt-head"><h3>National results</h3><span class="badge">unofficial · via civicAPI · checked ${central(d.fetched_at)}</span></div>
-      ${anyStale ? `<p class="callout"><strong>Aggregator snapshot, unofficial.</strong> civicAPI has not changed its figures since ${central(staleSince)}. The cards show the aggregator's last update, not a live count; counting and certification continue in the states on their own schedules.</p>` : ''}
+      ${anyStale ? `<p class="callout"><strong>Final snapshot, unofficial.</strong> Aggregator figures as of ${central(staleSince)}. Counting and certification continued in other states after this snapshot.</p>` : ''}
       ${carriedKeys.length ? `<p class="callout"><strong>Aggregator intermittent.</strong> civicAPI did not answer for ${esc(carriedKeys.join(', '))} on the latest check (after retries). Those cards show the last successfully fetched figures, labelled with their fetch time; they refresh automatically when the aggregator answers again.</p>` : ''}
       ${downKeys.length ? `<p class="callout"><strong>No data yet for ${esc(downKeys.join(', '))}.</strong> civicAPI has not answered for this chamber and nothing earlier is held to show.</p>` : ''}
       <div class="nt-grid">${balance(ch.senate, 'U.S. Senate')}${balance(ch.house, 'U.S. House')}${balance(ch.governors, 'Governors')}</div>
